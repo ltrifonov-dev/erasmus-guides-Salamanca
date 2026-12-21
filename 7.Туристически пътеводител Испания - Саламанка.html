@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Испания и Саламанка | Интерактивен туристически пътеводител</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #E5DDD5;
+            color: #1F2937;
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .fade-in {
+            animation: fadeIn 0.28s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center sm:p-4">
+
+    <div class="w-full sm:max-w-[430px] h-screen sm:h-[850px] bg-[#FAF6F0] sm:rounded-[2.5rem] sm:shadow-2xl sm:border-[6px] sm:border-[#6B0F1A] flex flex-col overflow-hidden relative">
+
+        <!-- Декоративна лента в цветовете на Испания -->
+        <div class="h-2.5 w-full flex flex-col shrink-0">
+            <div class="h-1/4 bg-[#AA151B]"></div>
+            <div class="h-2/4 bg-[#F1BF00]"></div>
+            <div class="h-1/4 bg-[#AA151B]"></div>
+        </div>
+
+        <!-- Главен Header -->
+        <header class="bg-gradient-to-br from-[#8B1116] via-[#A3161C] to-[#5E0C10] text-white px-5 pt-4 pb-4 shadow-md shrink-0">
+            <div class="flex items-start justify-between gap-2">
+                <div>
+                    <div class="inline-flex items-center gap-1.5 bg-black/25 px-2.5 py-0.5 rounded-full text-[11px] font-bold tracking-wide text-[#F1BF00] mb-1.5">
+                        <span>🇪🇸</span>
+                        <span>ЧУДЕСАТА НА ЕВРОПА</span>
+                    </div>
+                    <h1 class="text-xl font-extrabold tracking-tight leading-tight">Испания & Саламанка</h1>
+                    <p class="text-[11px] text-amber-100 mt-0.5">Интерактивен туристически пътеводител</p>
+                </div>
+                <div class="bg-white/10 border border-white/20 rounded-2xl px-2.5 py-1.5 text-center shrink-0">
+                    <div class="text-[9px] uppercase font-bold text-[#F1BF00]">Посетени</div>
+                    <div id="visited-counter" class="text-xs font-extrabold text-white">0/10</div>
+                </div>
+            </div>
+
+            <!-- Бързи факти за Испания -->
+            <div class="grid grid-cols-4 gap-1.5 mt-3.5 text-center">
+                <div class="bg-white/10 rounded-xl py-1.5 px-1 border border-white/10">
+                    <div class="text-[9px] text-amber-200 uppercase font-semibold">Столица</div>
+                    <div class="text-[11px] font-extrabold text-white">Мадрид</div>
+                </div>
+                <div class="bg-white/10 rounded-xl py-1.5 px-1 border border-white/10">
+                    <div class="text-[9px] text-amber-200 uppercase font-semibold">Площ</div>
+                    <div class="text-[11px] font-extrabold text-white">504 782 км²</div>
+                </div>
+                <div class="bg-white/10 rounded-xl py-1.5 px-1 border border-white/10">
+                    <div class="text-[9px] text-amber-200 uppercase font-semibold">Валута</div>
+                    <div class="text-[11px] font-extrabold text-white">Евро (€)</div>
+                </div>
+                <div class="bg-white/10 rounded-xl py-1.5 px-1 border border-white/10">
+                    <div class="text-[9px] text-amber-200 uppercase font-semibold">ЕС / Шенген</div>
+                    <div class="text-[11px] font-extrabold text-white">1986 / 1991</div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Основна скролируема зона -->
+        <main id="content-area" class="flex-1 overflow-y-auto no-scrollbar p-4 space-y-3.5">
+            <!-- Генерира се от JS -->
+        </main>
+
+        <!-- Долна навигация (5 раздела) -->
+        <nav class="bg-white border-t border-[#E6D5B8] px-1.5 py-2 grid grid-cols-5 shrink-0 shadow-[0_-4px_12px_rgba(0,0,0,0.04)]">
+            <button id="nav-overview" onclick="switchTab('overview')" class="flex flex-col items-center gap-0.5 text-[#AA151B] font-bold text-[10px] py-1 rounded-xl transition">
+                <span class="text-base leading-none">🗺️</span>
+                <span>Испания</span>
+            </button>
+            <button id="nav-salamanca" onclick="switchTab('salamanca')" class="flex flex-col items-center gap-0.5 text-gray-500 font-bold text-[10px] py-1 rounded-xl transition">
+                <span class="text-base leading-none">🏛️</span>
+                <span>Саламанка</span>
+            </button>
+            <button id="nav-legends" onclick="switchTab('legends')" class="flex flex-col items-center gap-0.5 text-gray-500 font-bold text-[10px] py-1 rounded-xl transition">
+                <span class="text-base leading-none">✨</span>
+                <span>Легенди</span>
+            </button>
+            <button id="nav-holidays" onclick="switchTab('holidays')" class="flex flex-col items-center gap-0.5 text-gray-500 font-bold text-[10px] py-1 rounded-xl transition">
+                <span class="text-base leading-none">🎉</span>
+                <span>Празници</span>
+            </button>
+            <button id="nav-checklist" onclick="switchTab('checklist')" class="flex flex-col items-center gap-0.5 text-gray-500 font-bold text-[10px] py-1 rounded-xl transition">
+                <span class="text-base leading-none">✅</span>
+                <span>Списък</span>
+            </button>
+        </nav>
+
+        <!-- Toast известие -->
+        <div id="toast" class="pointer-events-none opacity-0 transition-opacity duration-300 absolute bottom-20 left-1/2 -translate-x-1/2 bg-[#5E0C10] text-white text-xs font-semibold px-4 py-2 rounded-full shadow-lg whitespace-nowrap z-50">
+            Запазено!
+        </div>
+    </div>
+
+    <script>
+        // =====================================================
+        // ДАННИ ОТ wonders-of-europe.bg (Испания и Саламанка)
+        // =====================================================
+        const sightsChecklist = [
+            { id: 'es1', area: 'Саламанка', name: 'Плаза Майор (Plaza Mayor)', desc: 'Смятан за най-красивия площад в Испания; бароков стил (1755 г.), задължително посещение нощем.' },
+            { id: 'es2', area: 'Саламанка', name: 'Университетът на Саламанка', desc: 'Основан през 1218 г. — най-старият в Испания, свързан с Колумб и Сервантес.' },
+            { id: 'es3', area: 'Саламанка', name: 'Старата и Новата катедрала', desc: 'Двете катедрали стоят една до друга — романска (XII в.) и готическо-барокова (XVI–XVIII в.).' },
+            { id: 'es4', area: 'Саламанка', name: 'Къщата на мидите (Casa de las Conchas)', desc: 'Стил „платереско“ с 400 миди по фасадата и легенда за скрита унция злато.' },
+            { id: 'es5', area: 'Саламанка', name: 'Римският мост над река Тормес', desc: 'Запазен още от времето на римския град Хелмантика.' },
+            { id: 'es6', area: 'Саламанка', name: 'Пещерата на Саламанка и Кулата Клаверо', desc: 'Криптата-легенда за черни магьосници и историческата кула.' },
+            { id: 'es7', area: 'Саламанка', name: 'Руа Майор и Централният пазар', desc: 'Пешеходната търговска улица, водеща право към катедралата, и стария пазарен площад.' },
+            { id: 'es8', area: 'Испания', name: 'Музеите „Прадо“, Пикасо и Ел Греко', desc: 'Шедьоври на Дали, Ел Греко, Веласкес в Мадрид, Барселона и Толедо.' },
+            { id: 'es9', area: 'Испания', name: 'Дворецът Алхамбра (Гранада) и Парк Гюел', desc: 'Емблематична мавританска архитектура и модернизъм в Барселона.' },
+            { id: 'es10', area: 'Испания', name: 'Плажове и острови', desc: 'Коста Дорада, Коста Брава, Коста дел Сол, Палма де Майорка, Ибиса и Канарските острови.' }
+        ];
+
+        const holidays = [
+            { date: '6 януари', title: 'Денят на Кралете (Тримата мъдреци)', text: 'Еквивалент на Коледа за испанските деца. Вечерта на 5 януари има шествие с подаръци и лакомства. Децата оставят обувки с моркови и слама за магарето на Балтазар.' },
+            { date: '20 януари', title: 'Денят на Сан Себастиян', text: 'Отбелязва се с паради, спортни събития и боеве с бикове из цяла Испания, особено в град Сан Себастиян.' },
+            { date: '12–19 март', title: 'Лас Фалас (Валенсия)', text: 'Следва средновековна пролетна традиция: днес се изнасят и изгарят „фаи“ — огромни фигури на улицата.' },
+            { date: '23 април', title: 'Празникът на Сан Джорди', text: 'Каталунският еквивалент на Свети Валентин: жените подаряват на мъжете книги, а мъжете подаряват на жените рози.' },
+            { date: '25 юли', title: 'Празникът на Сантяго', text: 'Отбелязва края на поклонническия път „Камино“ в Сантяго де Компостела. Улиците се изпълват с музиканти и артисти.' },
+            { date: '6 октомври', title: 'Ден на конституцията', text: 'Официален национален празник, отбелязан в календара на Испания.' },
+            { date: '12 октомври', title: 'Национален празник на Испания', text: 'Чества се откриването на Америка от Христофор Колумб.' }
+        ];
+
+        let visited = JSON.parse(localStorage.getItem('spain_guide_visited') || '[]');
+        let currentTab = 'overview';
+
+        window.onload = function() {
+            updateCounter();
+            switchTab('overview');
+        };
+
+        function updateCounter() {
+            document.getElementById('visited-counter').textContent = `${visited.length}/${sightsChecklist.length}`;
+        }
+
+        function toggleVisited(id) {
+            const idx = visited.indexOf(id);
+            if (idx === -1) {
+                visited.push(id);
+                showToast('Отбелязано като посетено! 🇪🇸');
+            } else {
+                visited.splice(idx, 1);
+            }
+            localStorage.setItem('spain_guide_visited', JSON.stringify(visited));
+            updateCounter();
+            if (currentTab === 'checklist') renderChecklist();
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.remove('opacity-0');
+            t.classList.add('opacity-100');
+            setTimeout(() => {
+                t.classList.remove('opacity-100');
+                t.classList.add('opacity-0');
+            }, 1800);
+        }
+
+        function switchTab(tab) {
+            currentTab = tab;
+            const tabs = ['overview', 'salamanca', 'legends', 'holidays', 'checklist'];
+            tabs.forEach(t => {
+                const el = document.getElementById(`nav-${t}`);
+                if (t === tab) {
+                    el.classList.add('text-[#AA151B]');
+                    el.classList.remove('text-gray-500');
+                } else {
+                    el.classList.add('text-gray-500');
+                    el.classList.remove('text-[#AA151B]');
+                }
+            });
+
+            const content = document.getElementById('content-area');
+            content.scrollTop = 0;
+
+            if (tab === 'overview') renderOverview();
+            else if (tab === 'salamanca') renderSalamanca();
+            else if (tab === 'legends') renderLegends();
+            else if (tab === 'holidays') renderHolidays();
+            else if (tab === 'checklist') renderChecklist();
+        }
+
+        // 1. ИСПАНИЯ (ОБЩ ПРЕГЛЕД)
+        function renderOverview() {
+            document.getElementById('content-area').innerHTML = `
+                <div class="fade-in space-y-3.5">
+                    <div class="bg-white rounded-2xl p-4 border border-[#E6D5B8] shadow-sm">
+                        <h2 class="text-base font-extrabold text-[#6B0F1A] mb-1.5">☀️ Страната на безкрайния празник</h2>
+                        <p class="text-xs text-gray-700 leading-relaxed">
+                            Испания (население около <strong>43,8 млн. души</strong>) предлага богата история и възможности за всеки тип туризъм: от слънчеви плажове до римски акведукти, мавритански дворци и крепости на тамплиерите.
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div class="bg-white rounded-2xl p-3 border border-[#E6D5B8] shadow-sm">
+                            <div class="text-lg mb-1">🏖️</div>
+                            <div class="text-xs font-extrabold text-[#6B0F1A]">Море и острови</div>
+                            <p class="text-[11px] text-gray-600 mt-1 leading-snug">Коста Дорада, Коста Брава, Коста дел Сол, Палма де Майорка, Ибиса, Канарските острови.</p>
+                        </div>
+                        <div class="bg-white rounded-2xl p-3 border border-[#E6D5B8] shadow-sm">
+                            <div class="text-lg mb-1">🎨</div>
+                            <div class="text-xs font-extrabold text-[#6B0F1A]">Изкуство и музеи</div>
+                            <p class="text-[11px] text-gray-600 mt-1 leading-snug">Дали, Ел Греко, Веласкес в „Прадо“ (Мадрид), Пикасо (Барселона), Ел Греко (Толедо).</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-[#FFF8E1] border border-[#F1BF00] rounded-2xl p-3.5">
+                        <div class="text-xs font-extrabold text-[#7A5900] mb-1">🥘 Испанска кухня</div>
+                        <p class="text-[11px] text-gray-700 leading-relaxed">
+                            Оформена от финикийците (сосовете), гърците (зехтинът) и евреите. Най-емблематичните общи ястия за цялата страна са:
+                        </p>
+                        <div class="flex flex-wrap gap-1.5 mt-2">
+                            <span class="bg-white text-[11px] font-bold text-[#8B1116] px-2.5 py-1 rounded-full border border-[#F1BF00]">Тортиля</span>
+                            <span class="bg-white text-[11px] font-bold text-[#8B1116] px-2.5 py-1 rounded-full border border-[#F1BF00]">Гаспачо</span>
+                            <span class="bg-white text-[11px] font-bold text-[#8B1116] px-2.5 py-1 rounded-full border border-[#F1BF00]">Паеля</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl p-4 border border-[#E6D5B8] shadow-sm">
+                        <div class="text-xs font-extrabold text-[#6B0F1A] mb-2">📍 Други популярни градове</div>
+                        <div class="flex flex-wrap gap-1.5">
+                            ${['Барселона', 'Билбао', 'Валенсия', 'Гранада', 'Кордоба', 'Мадрид', 'Малага', 'Ронда', 'Саламанка', 'Сан Себастиан', 'Сантяго де Компостела', 'Севиля', 'Сеговия', 'Фрихилиана'].map(city =>
+                                `<span class="bg-[#FAF6F0] text-[10px] font-bold text-[#5E0C10] px-2 py-1 rounded-lg border border-[#E6D5B8]">${city}</span>`
+                            ).join('')}
+                        </div>
+                    </div>
+
+                    <div class="text-center text-[10px] text-gray-400 pt-1">
+                        Източник: wonders-of-europe.bg
+                    </div>
+                </div>
+            `;
+        }
+
+        // 2. САЛАМАНКА
+        function renderSalamanca() {
+            document.getElementById('content-area').innerHTML = `
+                <div class="fade-in space-y-3">
+                    <div class="bg-gradient-to-r from-[#8B1116] to-[#B8860B] text-white rounded-2xl p-4 shadow-sm">
+                        <h2 class="text-base font-extrabold">🏛️ Саламанка – историческото лице на Испания</h2>
+                        <p class="text-xs text-amber-50 mt-1">Население ~200 000 души (втори по големина в Кастилия и Леон). Целият Стар град е под закрилата на ЮНЕСКО.</p>
+                    </div>
+
+                    <div class="bg-white rounded-2xl p-4 border border-[#E6D5B8] shadow-sm space-y-1.5">
+                        <div class="text-xs font-extrabold text-[#AA151B] uppercase">Сърцето на града</div>
+                        <div class="font-bold text-sm text-[#5E0C10]">Плаза Майор (Plaza Mayor)</div>
+                        <p class="text-xs text-gray-600 leading-relaxed">
+                            Определян като <strong>най-красивия площад в Испания</strong>. Построен в бароков стил до 1755 г. по идея на крал Фелипе V (проект на семейство Чуригуера) като арена за борба с бикове. <strong>Нощното осветление го прави задължителен за посещение вечер!</strong>
+                        </p>
+                    </div>
+
+                    <div class="bg-white rounded-2xl p-4 border border-[#E6D5B8] shadow-sm space-y-1.5">
+                        <div class="text-xs font-extrabold text-[#AA151B] uppercase">Основан през 1218 г.</div>
+                        <div class="font-bold text-sm text-[#5E0C10]">Университетът на Саламанка</div>
+                        <p class="text-xs text-gray-600 leading-relaxed">
+                            Най-старият действащ университет в Испания и един от най-старите в Европа. Тясно свързан с личности като <strong>Христофор Колумб</strong> и <strong>Мигел де Сервантес</strong>.
+                        </p>
+                    </div>
+
+                    <div class="bg-white rounded-2xl p-4 border border-[#E6D5B8] shadow-sm space-y-1.5">
+                        <div class="text-xs font-extrabold text-[#AA151B] uppercase">Две катедрали в едно</div>
+                        <div class="font-bold text-sm text-[#5E0C10]">Старата и Новата катедрала</div>
+                        <p class="text-xs text-gray-600 leading-relaxed">
+                            До тях води пешеходната <strong>Руа Майор</strong>. Вместо старата да бъде съборена, двете стоят една до друга:<br>
+                            • <strong>Старата катедрала (XII в.)</strong> — романски стил с елементи, напомнящи „Света София“ в Истанбул.<br>
+                            • <strong>Новата катедрала (XVI–XVIII в.)</strong> — готически и бароков стил.
+                        </p>
+                    </div>
+
+                    <div class="bg-white rounded-2xl p-4 border border-[#E6D5B8] shadow-sm space-y-1.5">
+                        <div class="text-xs font-extrabold text-[#B8860B] uppercase">Архитектура „Платереско“</div>
+                        <div class="font-bold text-sm text-[#5E0C10]">Къщата на мидите & Римският мост</div>
+                        <p class="text-xs text-gray-600 leading-relaxed">
+                            <strong>Къщата на мидите</strong> има 400 миди по фасадата си. Наблизо е и <strong>Римският мост</strong> над река Тормес, запазен от времето на античния град Хелмантика, както и <strong>Кулата Клаверо</strong> и Централният градски пазар.
+                        </p>
+                    </div>
+
+                    <div class="bg-[#FFF8E1] border border-[#F1BF00] rounded-2xl p-3 text-[11px] text-[#7A5900]">
+                        <strong>💡 Кога да посетите и как да се движите:</strong> Най-приятно е през <strong>пролетта и есента</strong> (лятото е горещо). Всички основни забележителности са близо една до друга и градът лесно се обикаля <strong>пеша</strong> (има и добре развит градски транспорт).
+                    </div>
+                </div>
+            `;
+        }
+
+        // 3. ЛЕГЕНДИ И ЗЛАТИСТИЯТ ГРАД
+        function renderLegends() {
+            document.getElementById('content-area').innerHTML = `
+                <div class="fade-in space-y-3">
+                    <div class="bg-white rounded-2xl p-4 border border-[#E6D5B8] shadow-sm space-y-2">
+                        <div class="text-xs font-extrabold text-[#B8860B] uppercase">✨ Защо градът грее в златно?</div>
+                        <h3 class="text-sm font-extrabold text-[#5E0C10]">Мекият златист камък</h3>
+                        <p class="text-xs text-gray-700 leading-relaxed">
+                            Благородниците на Саламанка са използвали мек камък от близка каменоломна. Поради високото съдържание на <strong>желязна руда</strong>, с времето той променя цвета си в невероятно златисто.
+                        </p>
+                    </div>
+
+                    <div class="bg-white rounded-2xl p-4 border border-[#E6D5B8] shadow-sm space-y-2">
+                        <div class="text-xs font-extrabold text-[#AA151B] uppercase">🐚 Легенда №1</div>
+                        <h3 class="text-sm font-extrabold text-[#5E0C10]">Унцията злато в Къщата на мидите</h3>
+                        <p class="text-xs text-gray-700 leading-relaxed">
+                            Според местната легенда под черупката на една от <strong>400-те миди</strong> на фасадата е поставена <strong>унция злато</strong> — поверие, че златото в основата на сграда носи късмет.
+                        </p>
+                    </div>
+
+                    <div class="bg-[#2B1B1E] text-amber-50 rounded-2xl p-4 border border-[#B8860B] shadow-md space-y-2">
+                        <div class="text-xs font-extrabold text-[#F1BF00] uppercase">🪄 Легенда №2</div>
+                        <h3 class="text-sm font-extrabold text-white">Пещерата на Саламанка</h3>
+                        <p class="text-xs text-amber-100/90 leading-relaxed">
+                            Думата „Саламанка“ е станала нарицателно за <strong>„магия“</strong> заради легендата за Пещерата на Саламанка в центъра на града. Всъщност тя е крипта на местна църква, но според поверието там са се събирали <strong>черни магьосници</strong>.
+                        </p>
+                    </div>
+
+                    <div class="bg-white rounded-2xl p-4 border border-[#E6D5B8] shadow-sm space-y-1.5">
+                        <div class="text-xs font-extrabold text-[#6B0F1A] uppercase">⏳ Основаване</div>
+                        <p class="text-xs text-gray-700 leading-relaxed">
+                            Градът е основан в дълбока древност от келтското племе <strong>вакеи</strong>, развит от римляните като <strong>Хелмантика</strong>, а през VIII век е превзет от маврите.
+                        </p>
+                    </div>
+                </div>
+            `;
+        }
+
+        // 4. ПРАЗНИЦИ
+        function renderHolidays() {
+            document.getElementById('content-area').innerHTML = `
+                <div class="fade-in space-y-3">
+                    <div class="bg-white rounded-2xl p-4 border border-[#E6D5B8] shadow-sm space-y-2.5">
+                        <h2 class="text-base font-extrabold text-[#6B0F1A]">🎉 Национални празници на Испания</h2>
+                        <div class="space-y-2">
+                            ${holidays.map(h => `
+                                <div class="bg-[#FAF6F0] rounded-xl p-3 border border-[#E6D5B8]">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="text-xs font-extrabold text-[#5E0C10]">${h.title}</span>
+                                        <span class="text-[10px] font-bold bg-[#8B1116] text-[#F1BF00] px-2 py-0.5 rounded-full shrink-0">${h.date}</span>
+                                    </div>
+                                    <p class="text-[11px] text-gray-600 mt-1 leading-snug">${h.text}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // 5. ИНТЕРАКТИВЕН СПИСЪК ("ПОСЕТИХ")
+        function renderChecklist() {
+            const pct = Math.round((visited.length / sightsChecklist.length) * 100);
+            document.getElementById('content-area').innerHTML = `
+                <div class="fade-in space-y-3">
+                    <div class="bg-white rounded-2xl p-4 border border-[#E6D5B8] shadow-sm">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <h2 class="text-base font-extrabold text-[#5E0C10]">✅ Моят маршрут в Испания</h2>
+                            <span class="text-xs font-extrabold text-[#AA151B]">${pct}%</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-gray-200 rounded-full overflow-hidden">
+                            <div class="h-full bg-gradient-to-r from-[#AA151B] to-[#F1BF00] transition-all duration-300" style="width: ${pct}%"></div>
+                        </div>
+                        <p class="text-[11px] text-gray-500 mt-2">Отбелязвай местата, които вече си посетил (прогресът се пази автоматично в браузъра).</p>
+                    </div>
+
+                    <div class="space-y-2">
+                        ${sightsChecklist.map(item => {
+                            const isDone = visited.includes(item.id);
+                            return `
+                                <button onclick="toggleVisited('${item.id}')" class="w-full text-left p-3.5 rounded-2xl border transition flex items-start gap-3 ${isDone ? 'bg-green-50 border-green-400' : 'bg-white border-[#E6D5B8] hover:border-[#8B1116]'}">
+                                    <div class="w-5 h-5 mt-0.5 rounded-md border flex items-center justify-center shrink-0 text-xs font-extrabold ${isDone ? 'bg-green-600 border-green-600 text-white' : 'bg-white border-gray-300'}">
+                                        ${isDone ? '✓' : ''}
+                                    </div>
+                                    <div class="min-w-0">
+                                        <div class="flex items-center gap-1.5 flex-wrap">
+                                            <span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded ${item.area === 'Саламанка' ? 'bg-amber-100 text-[#7A5900]' : 'bg-red-100 text-[#8B1116]'}">${item.area}</span>
+                                            <span class="text-xs font-extrabold ${isDone ? 'line-through text-gray-500' : 'text-[#5E0C10]'}">${item.name}</span>
+                                        </div>
+                                        <p class="text-[11px] text-gray-500 mt-1 leading-snug">${item.desc}</p>
+                                    </div>
+                                </button>
+                            `;
+                        }).join('')}
+                    </div>
+
+                    <button onclick="resetChecklist()" class="w-full text-center text-xs font-semibold text-gray-400 hover:text-[#AA151B] py-2 transition">
+                        Нулирай списъка
+                    </button>
+                </div>
+            `;
+        }
+
+        function resetChecklist() {
+            if (visited.length === 0) return;
+            visited = [];
+            localStorage.setItem('spain_guide_visited', JSON.stringify(visited));
+            updateCounter();
+            renderChecklist();
+            showToast('Списъкът е нулиран');
+        }
+    </script>
+</body>
+</html>

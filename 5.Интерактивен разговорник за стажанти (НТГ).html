@@ -1,0 +1,1360 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ЕРАЗЪМ+ В САЛАМАНКА - Интерактивен разговорник (НТГ)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #E8E0D5;
+            color: #222222;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .speaking-active {
+            background-color: #FFC400 !important;
+            color: #222222 !important;
+            border-color: #C60B1E !important;
+            transform: scale(0.98);
+        }
+        /* Анимация за обръщане на флаш карта */
+        .perspective {
+            perspective: 1000px;
+        }
+        .flip-card-inner {
+            transition: transform 0.5s cubic-bezier(0.4, 0.2, 0.2, 1);
+            transform-style: preserve-3d;
+        }
+        .flip-card-inner.flipped {
+            transform: rotateY(180deg);
+        }
+        .flip-card-front, .flip-card-back {
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+        .flip-card-back {
+            transform: rotateY(180deg);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center sm:p-4">
+
+    <div id="app-container" class="w-full sm:max-w-[430px] h-screen sm:h-[840px] bg-[#FDF8F2] sm:rounded-[2.5rem] sm:shadow-2xl sm:border-[6px] sm:border-[#2C241E] flex flex-col overflow-hidden relative">
+
+        <!-- Декоративна лента в цветовете на Испания -->
+        <div class="h-2 w-full flex shrink-0">
+            <div class="w-1/4 bg-[#C60B1E]"></div>
+            <div class="w-2/4 bg-[#FFC400]"></div>
+            <div class="w-1/4 bg-[#C60B1E]"></div>
+        </div>
+
+        <!-- Главен Header -->
+        <header id="main-header" class="bg-gradient-to-br from-[#C60B1E] to-[#9E0817] text-white px-5 pt-3.5 pb-4 shadow-md shrink-0">
+            <div class="flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                    <div class="inline-flex items-center gap-1.5 bg-black/20 px-2.5 py-0.5 rounded-full text-[11px] font-semibold tracking-wide text-[#FFC400] mb-1">
+                        <span>🇪🇸</span>
+                        <span>LA CIUDAD DORADA</span>
+                    </div>
+                    <h1 class="text-lg font-extrabold tracking-tight leading-tight truncate">ЕРАЗЪМ+ В САЛАМАНКА</h1>
+                    <p class="text-[11px] text-red-100 font-medium mt-0.5">Интерактивен разговорник за стажанти (НТГ)</p>
+                </div>
+
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <!-- Бутон за профил (име и пол) -->
+                    <button onclick="openProfileModal()" title="Настройка на име" class="bg-white/15 hover:bg-white/25 active:scale-95 transition-all rounded-2xl px-2.5 py-2 text-center border border-white/20">
+                        <div class="text-[10px] uppercase tracking-wider text-yellow-200 font-bold">Профил</div>
+                        <div id="profile-label" class="text-xs font-extrabold text-white max-w-[68px] truncate">👤 Име</div>
+                    </button>
+
+                    <!-- Бутон за скорост на говорене -->
+                    <button id="speed-toggle" onclick="toggleSpeechSpeed()" title="Скорост на произношение" class="bg-white/15 hover:bg-white/25 active:scale-95 transition-all rounded-2xl px-2.5 py-2 text-center border border-white/20">
+                        <div class="text-[10px] uppercase tracking-wider text-yellow-200 font-bold">Аудио</div>
+                        <div id="speed-label" class="text-xs font-extrabold text-white">1.0x</div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Търсачка -->
+            <div id="search-wrapper" class="mt-3 relative">
+                <input
+                    type="text"
+                    id="search-input"
+                    oninput="handleSearch(this.value)"
+                    placeholder="Търси фраза (напр. кафе, фактура, благодаря)..."
+                    class="w-full bg-white text-[#222222] placeholder-gray-400 text-sm rounded-xl pl-9 pr-8 py-2.5 shadow-inner focus:outline-none focus:ring-2 focus:ring-[#FFC400]"
+                >
+                <span class="absolute left-3 top-2.5 text-gray-400 text-sm">🔍</span>
+                <button id="clear-search" onclick="clearSearch()" class="hidden absolute right-2.5 top-2 text-gray-400 hover:text-gray-700 font-bold text-sm px-1">✕</button>
+            </div>
+        </header>
+
+        <!-- Под-лента при отворен подраздел -->
+        <div id="sub-header" class="hidden bg-[#F5ECE0] border-b border-[#E5D7C4] px-4 py-2.5 flex items-center justify-between shrink-0">
+            <button onclick="goBack()" class="inline-flex items-center gap-1.5 bg-white hover:bg-[#FFC400]/20 text-[#222222] font-bold text-xs px-3 py-2 rounded-xl shadow-sm border border-[#E5D7C4] active:scale-95 transition">
+                <span>⬅️</span>
+                <span>Назад</span>
+            </button>
+            <h2 id="category-title" class="text-sm font-extrabold text-[#222222] truncate max-w-[220px] text-right"></h2>
+        </div>
+
+        <!-- Основна скролируема зона -->
+        <main id="content-area" class="flex-1 overflow-y-auto no-scrollbar p-4 space-y-3">
+            <!-- Генерира се от JS -->
+        </main>
+
+        <!-- Долна навигация (4 режима) -->
+        <nav class="bg-white border-t border-[#E5D7C4] px-2 py-2 grid grid-cols-4 shrink-0 shadow-[0_-4px_12px_rgba(0,0,0,0.04)]">
+            <button id="nav-home" onclick="goHome()" class="flex flex-col items-center gap-0.5 text-[#C60B1E] font-bold text-[11px] py-1 rounded-xl transition">
+                <span class="text-lg leading-none">📖</span>
+                <span>Фрази</span>
+            </button>
+            <button id="nav-dialogues" onclick="openDialogues()" class="flex flex-col items-center gap-0.5 text-gray-500 hover:text-[#222222] font-bold text-[11px] py-1 rounded-xl transition">
+                <span class="text-lg leading-none">💬</span>
+                <span>Диалози</span>
+            </button>
+            <button id="nav-practice" onclick="openPractice()" class="flex flex-col items-center gap-0.5 text-gray-500 hover:text-[#222222] font-bold text-[11px] py-1 rounded-xl transition">
+                <span class="text-lg leading-none">🧠</span>
+                <span>Тренировка</span>
+            </button>
+            <button id="nav-bingo" onclick="openBingo()" class="flex flex-col items-center gap-0.5 text-gray-500 hover:text-[#222222] font-bold text-[11px] py-1 rounded-xl transition relative">
+                <span class="text-lg leading-none">🎯</span>
+                <span>Бинго</span>
+                <span id="bingo-badge" class="absolute -top-0.5 right-2.5 bg-[#FFC400] text-[#222222] text-[9px] font-extrabold px-1.5 rounded-full">0/9</span>
+            </button>
+        </nav>
+
+        <!-- Модал за цял екран ("Покажи на екрана") -->
+        <div id="fullscreen-modal" class="hidden absolute inset-0 bg-[#222222]/95 text-white z-40 flex flex-col justify-between p-6">
+            <div class="flex justify-between items-center">
+                <span class="text-xs uppercase tracking-wider font-bold text-[#FFC400]">🇪🇸 Покажи на колега / клиент</span>
+                <button onclick="closeFullscreenModal()" class="bg-white/15 hover:bg-white/25 text-white font-bold text-sm px-3.5 py-2 rounded-xl">✕ Затвори</button>
+            </div>
+            <div class="my-auto text-center space-y-5">
+                <div id="fs-es" class="text-3xl font-extrabold leading-tight text-white"></div>
+                <div id="fs-phonetic" class="text-base italic font-semibold text-[#FFC400]"></div>
+                <div id="fs-bg" class="text-sm text-gray-300 border-t border-white/15 pt-4"></div>
+            </div>
+            <button id="fs-speak-btn" class="w-full bg-[#FFC400] text-[#222222] font-extrabold py-4 rounded-2xl text-base shadow-lg active:scale-95 transition flex items-center justify-center gap-2">
+                <span>🔊</span>
+                <span>Произнеси на глас</span>
+            </button>
+        </div>
+
+        <!-- Модал за профил -->
+        <div id="profile-modal" class="hidden absolute inset-0 bg-black/50 backdrop-blur-[2px] z-40 flex items-center justify-center p-5">
+            <div class="bg-white w-full rounded-3xl p-5 shadow-2xl border border-[#E5D7C4] space-y-4">
+                <div class="flex items-center justify-between">
+                    <h3 class="font-extrabold text-base text-[#222222]">👤 Персонализирай профила си</h3>
+                    <button onclick="closeProfileModal()" class="text-gray-400 hover:text-gray-700 font-bold text-lg">✕</button>
+                </div>
+                <p class="text-xs text-gray-600">Твоето име ще се използва автоматично във фразите за представяне (напр. <em>„Soy Иван, el becario“</em>).</p>
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1">Твоето име:</label>
+                    <input type="text" id="profile-name-input" placeholder="Напр. Мария или Георги" class="w-full border border-[#E5D7C4] rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#FFC400]">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1.5">Роля на испански:</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" id="gender-m" onclick="selectGender('m')" class="py-2.5 px-3 rounded-xl border text-xs font-bold transition">👨‍🎓 Стажант (el becario)</button>
+                        <button type="button" id="gender-f" onclick="selectGender('f')" class="py-2.5 px-3 rounded-xl border text-xs font-bold transition">👩‍🎓 Стажантка (la becaria)</button>
+                    </div>
+                </div>
+                <button onclick="saveProfile()" class="w-full bg-[#C60B1E] hover:bg-[#a60919] text-white font-extrabold py-3 rounded-xl text-sm shadow active:scale-95 transition">
+                    Запази настройките
+                </button>
+            </div>
+        </div>
+
+        <!-- Toast известие -->
+        <div id="toast" class="pointer-events-none opacity-0 transition-opacity duration-300 absolute bottom-20 left-1/2 -translate-x-1/2 bg-[#222222] text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg whitespace-nowrap z-50">
+            Съобщение
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. БАЗА ДАННИ С КАТЕГОРИИ И ФРАЗИ
+        // ==========================================
+        const categories = [
+            {
+                id: 'greetings',
+                emoji: '👋',
+                title: 'Поздрави и учтивост',
+                subtitle: 'Основни фрази за всеки ден',
+                isEmergency: false,
+                phrases: [
+                    { id: 'g1', es: '¡Hola! Buenos días.', phonetic: '(Ола! Буенос диас)', bg: 'Здравейте! Добро утро (до 14:00 ч.).', bingo: true },
+                    { id: 'g2', es: 'Buenas tardes.', phonetic: '(Буенас тардес)', bg: 'Добър ден (след 14:00 ч.).', bingo: false },
+                    { id: 'g3', es: 'Soy [име], el/la becario/a.', phonetic: '(Сой [име], ел/ла бекарио/а)', bg: 'Аз съм [име], стажантът/стажантката.', dynamicIntro: true, bingo: false },
+                    { id: 'g4', es: 'Por favor / Muchas gracias.', phonetic: '(Пор фавор / Мучас грасиас)', bg: 'Моля / Много благодаря.', bingo: true },
+                    { id: 'g5', es: 'De nada.', phonetic: '(Де нада)', bg: 'Няма защо.', bingo: false },
+                    { id: 'g6', es: 'Perdona / Disculpe.', phonetic: '(Пердона / Дискулпе)', bg: 'Извинявай / Извинете.', bingo: false },
+                    { id: 'g7', es: '¡Vale!', phonetic: '(Бале)', bg: 'Добре / Окей! (Най-честата дума в Испания!)', bingo: true },
+                    { id: 'g8', es: 'Hasta mañana.', phonetic: '(Аста маняна)', bg: 'До утре.', bingo: false }
+                ]
+            },
+            {
+                id: 'mentor',
+                emoji: '🤝',
+                title: 'С наставника и колегите',
+                subtitle: 'Общуване в екипа и почивки',
+                isEmergency: false,
+                phrases: [
+                    { id: 'm1', es: '¿Qué tengo que hacer hoy?', phonetic: '(Ке тенго ке асер ой?)', bg: 'Какво трябва да направя днес?', bingo: true },
+                    { id: 'm2', es: '¿Puedes explicármelo otra vez?', phonetic: '(Пуедес експликармело отра вес?)', bg: 'Можеш ли да ми го обясниш отново?', bingo: false },
+                    { id: 'm3', es: 'Ya he terminado.', phonetic: '(Я е терминадо)', bg: 'Вече приключих.', bingo: true },
+                    { id: 'm4', es: '¿Está bien así?', phonetic: '(Еста биен аси?)', bg: 'Добре ли е така?', bingo: false },
+                    { id: 'm5', es: '¿Dónde dejo mis cosas?', phonetic: '(Донде дехо мис косас?)', bg: 'Къде да оставя нещата си?', bingo: false },
+                    { id: 'm6', es: '¿Vamos a tomar un café?', phonetic: '(Бамос а томар ун кафе?)', bg: 'Да пием по кафе? (Отговаряйте с ¡Sí, claro! – Да, разбира се!)', bingo: true }
+                ]
+            },
+            {
+                id: 'shop',
+                emoji: '🛍️',
+                title: 'В магазина и с клиенти',
+                subtitle: 'Търговска зала, каса и обслужване',
+                isEmergency: false,
+                phrases: [
+                    { id: 's1', es: '¿En qué puedo ayudarle?', phonetic: '(Ен ке пуедо аюдарле?)', bg: 'С какво мога да Ви помогна?', bingo: true },
+                    { id: 's2', es: 'Un momento, por favor.', phonetic: '(Ун моменто, пор фавор)', bg: 'Един момент, моля.', bingo: false },
+                    { id: 's3', es: '¿Qué talla / color busca?', phonetic: '(Ке тая / колор буска?)', bg: 'Какъв размер / цвят търсите?', bingo: false },
+                    { id: 's4', es: 'Aquí tiene.', phonetic: '(Аки тиене)', bg: 'Заповядайте.', bingo: false },
+                    { id: 's5', es: 'Está en oferta.', phonetic: '(Еста ен оферта)', bg: 'В промоция е.', bingo: false },
+                    { id: 's6', es: '¿Quiere bolsa?', phonetic: '(Киере болса?)', bg: 'Искате ли торбичка?', bingo: false },
+                    { id: 's7', es: '¿Con tarjeta o en efectivo?', phonetic: '(Кон тархета о ен ефективо?)', bg: 'С карта или в брой?', bingo: false },
+                    { id: 's8', es: 'Aquí tiene su ticket.', phonetic: '(Аки тиене су тикет)', bg: 'Заповядайте касовата бележка.', bingo: false }
+                ]
+            },
+            {
+                id: 'office',
+                emoji: '💻',
+                title: 'В офиса и склада',
+                subtitle: 'Документи, техника и стоки',
+                isEmergency: false,
+                phrases: [
+                    { id: 'o1', es: '¿Dónde está la impresora?', phonetic: '(Донде еста ла импресора?)', bg: 'Къде е принтерът?', bingo: false },
+                    { id: 'o2', es: '¿Cuál es la clave del Wi-Fi?', phonetic: '(Куал ес ла клаве дел уай-фай?)', bg: 'Каква е паролата за Wi-Fi?', bingo: true },
+                    { id: 'o3', es: '¿Dónde guardo este archivo?', phonetic: '(Донде гуардо есте арчиво?)', bg: 'Къде да запазя този файл?', bingo: false },
+                    { id: 'o4', es: 'La factura', phonetic: '(ла фактура)', bg: 'фактура', bingo: false },
+                    { id: 'o5', es: 'El pedido', phonetic: '(ел педидо)', bg: 'поръчка', bingo: false },
+                    { id: 'o6', es: 'El almacén', phonetic: '(ел алмасен)', bg: 'склад', bingo: false },
+                    { id: 'o7', es: 'La etiqueta / El precio', phonetic: '(ла етикета / ел пресио)', bg: 'етикет / цена', bingo: false },
+                    { id: 'o8', es: 'El probador', phonetic: '(ел пробадор)', bg: 'пробна', bingo: false }
+                ]
+            },
+            {
+                id: 'city',
+                emoji: '🏙️',
+                title: 'В града и кафенето',
+                subtitle: 'Свободно време, транспорт и храна',
+                isEmergency: false,
+                phrases: [
+                    { id: 'c1', es: 'Un café con leche, por favor.', phonetic: '(Ун кафе кон лече, пор фавор)', bg: 'Едно кафе с мляко, моля.', bingo: false },
+                    { id: 'c2', es: 'La cuenta, por favor.', phonetic: '(Ла куента, пор фавор)', bg: 'Сметката, моля.', bingo: false },
+                    { id: 'c3', es: '¿Dónde está la parada de autobús?', phonetic: '(Донде еста ла парада де аутобус?)', bg: 'Къде е автобусната спирка?', bingo: false },
+                    { id: 'c4', es: '¿Cuánto cuesta esto?', phonetic: '(Куанто куеста есто?)', bg: 'Колко струва това?', bingo: false },
+                    { id: 'c5', es: '¿Dónde está el baño?', phonetic: '(Донде еста ел баньо?)', bg: 'Къде е тоалетната?', bingo: false }
+                ]
+            },
+            {
+                id: 'emergency',
+                emoji: '🆘',
+                title: 'Фрази за спешно спасение',
+                subtitle: 'Червена карта при затруднение!',
+                isEmergency: true,
+                phrases: [
+                    { id: 'e1', es: 'Perdone, ¿puede hablar más despacio?', phonetic: '(Пердоне, пуеде аблар мас деспасио?)', bg: 'Извинете, може ли да говорите по-бавно?', bingo: true },
+                    { id: 'e2', es: 'Estoy haciendo prácticas aquí y hablo poco español.', phonetic: '(Естой асиендо практикас аки и абло поко еспаньол)', bg: 'Тук съм на стаж и говоря малко испански.', bingo: false },
+                    { id: 'e3', es: 'Voy a llamar a mi responsable.', phonetic: '(Бой а ямар а ми респонсабле)', bg: 'Ще извикам моя отговорник.', bingo: false },
+                    { id: 'e4', es: 'No entiendo esta palabra.', phonetic: '(Но ентиено еста палабра)', bg: 'Не разбирам тази дума.', bingo: false }
+                ]
+            }
+        ];
+
+        // ==========================================
+        // 2. ИНТЕРАКТИВНИ ДИАЛОЗИ (СИМУЛАТОР)
+        // ==========================================
+        const dialogues = [
+            {
+                id: 'd1',
+                emoji: '🏢',
+                title: 'Първи ден при наставника',
+                desc: 'Запознанство и първи задачи в екипа',
+                steps: [
+                    {
+                        speaker: 'Наставникът (Карлос)',
+                        es: '¡Hola! Buenos días. ¿Eres el estudiante de Bulgaria?',
+                        bg: 'Здравей! Добро утро. Ти ли си ученикът от България?',
+                        options: [
+                            { es: '¡Hola! Buenos días. Sí, soy becario. ¿Qué tengo que hacer hoy?', bg: 'Здравейте! Добро утро. Да, аз съм стажантът. Какво трябва да направя днес?', correct: true, feedback: 'Отлично! Учтиво и уверено начало на работния ден.' },
+                            { es: 'La cuenta, por favor.', bg: 'Сметката, моля.', correct: false, feedback: 'Това е фраза за ресторант, а не за начало на работа.' },
+                            { es: 'No quiero bolsa.', bg: 'Не искам торбичка.', correct: false, feedback: 'Опитай с поздрав и въпрос за задачите днес.' }
+                        ]
+                    },
+                    {
+                        speaker: 'Наставникът (Карлос)',
+                        es: 'Primero organiza estas etiquetas en el almacén. ¿Entiendes?',
+                        bg: 'Първо подреди тези етикети в склада. Разбираш ли?',
+                        options: [
+                            { es: '¡Vale! ¿Dónde dejo mis cosas primero?', bg: 'Добре! Къде да оставя нещата си първо?', correct: true, feedback: 'Супер! „¡Vale!“ звучи напълно естествено по испански.' },
+                            { es: '¿Con tarjeta o en efectivo?', bg: 'С карта или в брой?', correct: false, feedback: 'Това се пита на касата от клиент.' }
+                        ]
+                    },
+                    {
+                        speaker: 'Наставникът (Карлос)',
+                        es: 'Allí en la oficina. Cuando termines, avísame.',
+                        bg: 'Ей там в офиса. Като приключиш, кажи ми.',
+                        options: [
+                            { es: 'Muchas gracias. ¡Ya voy!', bg: 'Много благодаря. Отивам веднага!', correct: true, feedback: 'Перфектен финал на разговора!' },
+                            { es: '¿Cuál es la clave del Wi-Fi?', bg: 'Каква е паролата за Wi-Fi?', correct: false, feedback: 'По-добре благодари първо преди да искаш Wi-Fi :)' }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'd2',
+                emoji: '🛍️',
+                title: 'В магазина с клиент',
+                desc: 'Посрещане, размер и плащане на касата',
+                steps: [
+                    {
+                        speaker: 'Клиентът',
+                        es: 'Buenos días, estoy buscando una camiseta.',
+                        bg: 'Добър ден, търся си тениска.',
+                        options: [
+                            { es: '¡Hola! ¿En qué puedo ayudarle? ¿Qué talla busca?', bg: 'Здравейте! С какво мога да Ви помогна? Какъв размер търсите?', correct: true, feedback: 'Много учтиво и професионално обслужване!' },
+                            { es: 'Ya he terminado.', bg: 'Вече приключих.', correct: false, feedback: 'Клиентът току-що е влязъл — попитай какъв размер търси.' }
+                        ]
+                    },
+                    {
+                        speaker: 'Клиентът',
+                        es: 'Talla M, por favor. ¿Puedo probármela?',
+                        bg: 'Размер М, моля. Може ли да я пробвам?',
+                        options: [
+                            { es: 'Sí, claro. Aquí tiene, el probador está allí.', bg: 'Да, разбира се. Заповядайте, пробната е ей там.', correct: true, feedback: 'Браво! Използва точно думата „el probador“.' },
+                            { es: 'No entiendo esta palabra.', bg: 'Не разбирам тази дума.', correct: false, feedback: 'Подсказка: клиентът пита за пробната (el probador).' }
+                        ]
+                    },
+                    {
+                        speaker: 'Клиентът',
+                        es: 'Me queda perfecta, me la llevo.',
+                        bg: 'Стои ми идеално, взимам я.',
+                        options: [
+                            { es: '¿Quiere bolsa? ¿Con tarjeta o en efectivo?', bg: 'Искате ли торбичка? С карта или в брой?', correct: true, feedback: 'Истински професионалист на касата!' },
+                            { es: '¿Vamos a tomar un café?', bg: 'Да пием по кафе?', correct: false, feedback: 'Запази кафето за колегите в почивката!' }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'd3',
+                emoji: '☕',
+                title: 'Кафе пауза с колеги',
+                desc: 'Неформално общуване в почивката',
+                steps: [
+                    {
+                        speaker: 'Колежката (Лусия)',
+                        es: 'Oye, ¿vamos a tomar un café ahora?',
+                        bg: 'Хей, да отидем ли да пием по кафе сега?',
+                        options: [
+                            { es: '¡Sí, claro! Un momento, por favor.', bg: 'Да, разбира се! Един момент, моля.', correct: true, feedback: 'Точно така се отговаря на покана за кафе в Испания!' },
+                            { es: 'Voy a llamar a mi responsable.', bg: 'Ще извикам моя отговорник.', correct: false, feedback: 'Няма нужда от отговорник — колежката просто те кани на кафе!' }
+                        ]
+                    },
+                    {
+                        speaker: 'Сервитьорът в бара',
+                        es: '¿Qué queréis tomar?',
+                        bg: 'Какво ще желаете да пиете?',
+                        options: [
+                            { es: 'Un café con leche, por favor.', bg: 'Едно кафе с мляко, моля.', correct: true, feedback: 'Вкусно! В Саламанка кафето с мляко е класика.' },
+                            { es: 'Aquí tiene su ticket.', bg: 'Заповядайте касовата бележка.', correct: false, feedback: 'Тук ти си клиентът, поръчай си напитка.' }
+                        ]
+                    }
+                ]
+            }
+        ];
+
+        // ==========================================
+        // 3. СЪСТОЯНИЕ НА ПРИЛОЖЕНИЕТО
+        // ==========================================
+        let currentView = 'home'; // 'home', 'category', 'favorites', 'search', 'dialogues', 'dialogue-play', 'practice', 'bingo'
+        let activeCategoryId = null;
+        let speechRate = 1.0;
+        let spanishVoices = [];
+
+        let usedPhrases = JSON.parse(localStorage.getItem('salamanca_used_phrases') || '[]');
+        let favoritePhrases = JSON.parse(localStorage.getItem('salamanca_favorites') || '[]');
+        let userProfile = JSON.parse(localStorage.getItem('salamanca_profile') || '{"name":"","gender":"m"}');
+
+        // Състояние на диалог
+        let activeDialogue = null;
+        let dialogueStep = 0;
+        let dialogueAnswered = false;
+
+        // Състояние на тренировка
+        let practiceMode = 'flashcards'; // 'flashcards' | 'quiz'
+        let flashcardIndex = 0;
+        let flashcardFlipped = false;
+        let flashcardList = [];
+        let quizQuestion = null;
+        let quizScore = 0;
+        let quizTotal = 0;
+        let quizAnswered = false;
+
+        // ==========================================
+        // 4. ИНИЦИАЛИЗАЦИЯ И ПОМОЩНИ ФУНКЦИИ
+        // ==========================================
+        window.onload = function() {
+            initVoices();
+            updateProfileHeader();
+            updateBingoBadge();
+            renderHome();
+        };
+
+        function initVoices() {
+            if (!('speechSynthesis' in window)) return;
+            const load = () => {
+                const all = window.speechSynthesis.getVoices();
+                spanishVoices = all.filter(v => v.lang.toLowerCase().startsWith('es'));
+            };
+            load();
+            if (window.speechSynthesis.onvoiceschanged !== undefined) {
+                window.speechSynthesis.onvoiceschanged = load;
+            }
+        }
+
+        function getAllPhrases() {
+            const all = [];
+            categories.forEach(cat => {
+                cat.phrases.forEach(p => {
+                    all.push({ ...p, isEmergency: cat.isEmergency, categoryTitle: cat.title });
+                });
+            });
+            return all;
+        }
+
+        function findPhraseById(id) {
+            for (const cat of categories) {
+                const found = cat.phrases.find(p => p.id === id);
+                if (found) return { ...found, isEmergency: cat.isEmergency };
+            }
+            return null;
+        }
+
+        // Динамично заместване на име и пол за фразата за представяне
+        function formatPhrase(phrase) {
+            if (!phrase.dynamicIntro) return phrase;
+            const name = userProfile.name.trim();
+            const isF = userProfile.gender === 'f';
+            const roleEs = isF ? 'la becaria' : 'el becario';
+            const rolePhon = isF ? 'ла бекариа' : 'ел бекарио';
+            const roleBg = isF ? 'стажантката' : 'стажантът';
+
+            if (name) {
+                return {
+                    ...phrase,
+                    es: `Soy ${name}, ${roleEs}.`,
+                    phonetic: `(Сой ${name}, ${rolePhon})`,
+                    bg: `Аз съм ${name}, ${roleBg}.`
+                };
+            }
+            return phrase;
+        }
+
+        function saveUsedPhrases() {
+            localStorage.setItem('salamanca_used_phrases', JSON.stringify(usedPhrases));
+            updateBingoBadge();
+        }
+
+        function saveFavorites() {
+            localStorage.setItem('salamanca_favorites', JSON.stringify(favoritePhrases));
+        }
+
+        function updateBingoBadge() {
+            const bingoIds = getAllBingoPhrases().map(p => p.id);
+            const completedCount = bingoIds.filter(id => usedPhrases.includes(id)).length;
+            const badge = document.getElementById('bingo-badge');
+            badge.textContent = `${completedCount}/9`;
+            if (completedCount === 9) {
+                badge.classList.add('bg-green-500', 'text-white');
+                badge.classList.remove('bg-[#FFC400]', 'text-[#222222]');
+            } else {
+                badge.classList.remove('bg-green-500', 'text-white');
+                badge.classList.add('bg-[#FFC400]', 'text-[#222222]');
+            }
+        }
+
+        function getAllBingoPhrases() {
+            const list = [];
+            categories.forEach(cat => {
+                cat.phrases.forEach(p => {
+                    if (p.bingo) list.push(p);
+                });
+            });
+            return list.slice(0, 9);
+        }
+
+        // ==========================================
+        // 5. АУДИО ПРОИЗНОШЕНИЕ И КОПИРАНЕ
+        // ==========================================
+        function toggleSpeechSpeed() {
+            speechRate = speechRate === 1.0 ? 0.7 : 1.0;
+            document.getElementById('speed-label').textContent = speechRate === 1.0 ? '1.0x' : '0.7x';
+            showToast(speechRate === 1.0 ? 'Нормална скорост (1.0x)' : 'Бавна скорост за учене (0.7x)');
+        }
+
+        function speakById(id, btnElement) {
+            const raw = findPhraseById(id);
+            if (!raw) return;
+            const p = formatPhrase(raw);
+            let textToSpeak = p.es;
+            if (p.dynamicIntro && !userProfile.name.trim()) {
+                textToSpeak = userProfile.gender === 'f' ? 'Soy la becaria.' : 'Soy el becario.';
+            }
+            speakSpanish(textToSpeak, btnElement);
+        }
+
+        function speakSpanish(text, btnElement) {
+            if (!('speechSynthesis' in window)) {
+                showToast('Браузърът не поддържа гласово четене.');
+                return;
+            }
+            window.speechSynthesis.cancel();
+            const cleanText = text.replace(/\[име\]/g, '').replace(/\//g, ' ');
+            const utterance = new SpeechSynthesisUtterance(cleanText);
+            utterance.lang = 'es-ES';
+            utterance.rate = speechRate;
+
+            if (spanishVoices.length === 0) {
+                spanishVoices = window.speechSynthesis.getVoices().filter(v => v.lang.toLowerCase().startsWith('es'));
+            }
+            const esVoice = spanishVoices.find(v => v.lang === 'es-ES') || spanishVoices[0];
+            if (esVoice) utterance.voice = esVoice;
+
+            if (btnElement) {
+                document.querySelectorAll('.speak-btn').forEach(b => b.classList.remove('speaking-active'));
+                btnElement.classList.add('speaking-active');
+                utterance.onend = () => btnElement.classList.remove('speaking-active');
+                utterance.onerror = () => btnElement.classList.remove('speaking-active');
+            }
+
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function copyById(id) {
+            const raw = findPhraseById(id);
+            if (!raw) return;
+            const p = formatPhrase(raw);
+            copyText(p.es);
+        }
+
+        function copyText(text) {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(() => {
+                    showToast(`Копирано: "${text}"`);
+                }).catch(() => fallbackCopy(text));
+            } else {
+                fallbackCopy(text);
+            }
+        }
+
+        function fallbackCopy(text) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast(`Копирано: "${text}"`);
+            } catch (e) {
+                showToast('Неуспешно копиране');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        let toastTimeout;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.remove('opacity-0');
+            toast.classList.add('opacity-100');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('opacity-100');
+                toast.classList.add('opacity-0');
+            }, 2200);
+        }
+
+        // ==========================================
+        // 6. ПРОФИЛ И ЦЯЛ ЕКРАН
+        // ==========================================
+        function openProfileModal() {
+            document.getElementById('profile-name-input').value = userProfile.name;
+            selectGender(userProfile.gender || 'm');
+            document.getElementById('profile-modal').classList.remove('hidden');
+        }
+
+        function closeProfileModal() {
+            document.getElementById('profile-modal').classList.add('hidden');
+        }
+
+        function selectGender(g) {
+            userProfile.gender = g;
+            const btnM = document.getElementById('gender-m');
+            const btnF = document.getElementById('gender-f');
+            if (g === 'm') {
+                btnM.className = 'py-2.5 px-3 rounded-xl border-2 border-[#C60B1E] bg-red-50 text-[#C60B1E] text-xs font-extrabold transition';
+                btnF.className = 'py-2.5 px-3 rounded-xl border border-[#E5D7C4] bg-white text-gray-600 text-xs font-bold transition';
+            } else {
+                btnF.className = 'py-2.5 px-3 rounded-xl border-2 border-[#C60B1E] bg-red-50 text-[#C60B1E] text-xs font-extrabold transition';
+                btnM.className = 'py-2.5 px-3 rounded-xl border border-[#E5D7C4] bg-white text-gray-600 text-xs font-bold transition';
+            }
+        }
+
+        function saveProfile() {
+            userProfile.name = document.getElementById('profile-name-input').value.trim();
+            localStorage.setItem('salamanca_profile', JSON.stringify(userProfile));
+            updateProfileHeader();
+            closeProfileModal();
+            showToast('Профилът е запазен!');
+            if (currentView === 'category') openCategory(activeCategoryId);
+            else if (currentView === 'favorites') openFavorites();
+            else if (currentView === 'search') handleSearch(document.getElementById('search-input').value);
+        }
+
+        function updateProfileHeader() {
+            const label = document.getElementById('profile-label');
+            label.textContent = userProfile.name ? `👤 ${userProfile.name}` : '👤 Име';
+        }
+
+        function openFullscreen(id) {
+            const raw = findPhraseById(id);
+            if (!raw) return;
+            const p = formatPhrase(raw);
+            document.getElementById('fs-es').textContent = p.es;
+            document.getElementById('fs-phonetic').textContent = p.phonetic;
+            document.getElementById('fs-bg').textContent = p.bg;
+            document.getElementById('fs-speak-btn').onclick = () => speakById(id, null);
+            document.getElementById('fullscreen-modal').classList.remove('hidden');
+        }
+
+        function closeFullscreenModal() {
+            document.getElementById('fullscreen-modal').classList.add('hidden');
+        }
+
+        // ==========================================
+        // 7. НАВИГАЦИЯ
+        // ==========================================
+        function updateBottomNav(active) {
+            const tabs = ['home', 'dialogues', 'practice', 'bingo'];
+            tabs.forEach(t => {
+                const el = document.getElementById(`nav-${t}`);
+                if (t === active) {
+                    el.classList.add('text-[#C60B1E]');
+                    el.classList.remove('text-gray-500');
+                } else {
+                    el.classList.add('text-gray-500');
+                    el.classList.remove('text-[#C60B1E]');
+                }
+            });
+        }
+
+        function setSearchVisible(show) {
+            const sw = document.getElementById('search-wrapper');
+            if (show) sw.classList.remove('hidden');
+            else sw.classList.add('hidden');
+        }
+
+        function goBack() {
+            if (currentView === 'dialogue-play') {
+                openDialogues();
+            } else {
+                goHome();
+            }
+        }
+
+        function goHome() {
+            currentView = 'home';
+            activeCategoryId = null;
+            document.getElementById('sub-header').classList.add('hidden');
+            document.getElementById('search-input').value = '';
+            document.getElementById('clear-search').classList.add('hidden');
+            setSearchVisible(true);
+            updateBottomNav('home');
+            renderHome();
+        }
+
+        // ==========================================
+        // 8. НАЧАЛЕН ЕКРАН, КАТЕГОРИИ И ЛЮБИМИ
+        // ==========================================
+        function renderHome() {
+            const content = document.getElementById('content-area');
+            content.scrollTop = 0;
+
+            const favCount = favoritePhrases.length;
+
+            let html = `
+                <div class="pt-0.5 pb-2 space-y-2.5">
+                    <div class="flex items-center justify-between px-1">
+                        <p class="text-xs font-semibold uppercase tracking-wider text-[#8C7A65]">Ситуации на практиката:</p>
+                        <button onclick="openFavorites()" class="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full border ${favCount > 0 ? 'bg-[#FFF5D6] border-[#FFC400] text-[#7A5900]' : 'bg-white border-[#E5D7C4] text-gray-500'} active:scale-95 transition">
+                            <span>⭐</span>
+                            <span>Любими (${favCount})</span>
+                        </button>
+                    </div>
+            `;
+
+            categories.forEach(cat => {
+                const usedInCat = cat.phrases.filter(p => usedPhrases.includes(p.id)).length;
+                if (cat.isEmergency) {
+                    html += `
+                        <button onclick="openCategory('${cat.id}')" class="w-full text-left bg-gradient-to-r from-[#C60B1E] to-[#A30918] hover:brightness-105 text-white p-4 rounded-2xl shadow-md border-2 border-[#FFC400] flex items-center justify-between active:scale-[0.98] transition-all">
+                            <div class="flex items-center gap-3.5">
+                                <div class="w-11 h-11 rounded-xl bg-white/15 flex items-center justify-center text-2xl shrink-0">${cat.emoji}</div>
+                                <div>
+                                    <div class="font-extrabold text-sm leading-snug">${cat.title}</div>
+                                    <div class="text-xs text-yellow-200 font-medium mt-0.5">${cat.subtitle}</div>
+                                </div>
+                            </div>
+                            <span class="text-yellow-300 font-bold text-lg">➔</span>
+                        </button>
+                    `;
+                } else {
+                    html += `
+                        <button onclick="openCategory('${cat.id}')" class="w-full text-left bg-white hover:bg-[#FFFDF9] p-3.5 rounded-2xl shadow-sm border border-[#E5D7C4] hover:border-[#FFC400] flex items-center justify-between active:scale-[0.98] transition-all">
+                            <div class="flex items-center gap-3.5">
+                                <div class="w-11 h-11 rounded-xl bg-[#FDF4E7] border border-[#F0DFC8] flex items-center justify-center text-2xl shrink-0">${cat.emoji}</div>
+                                <div>
+                                    <div class="font-bold text-[15px] text-[#222222] leading-snug">${cat.title}</div>
+                                    <div class="text-xs text-gray-500 mt-0.5">${cat.subtitle}</div>
+                                </div>
+                            </div>
+                            <div class="flex flex-col items-end gap-1">
+                                <span class="text-[#C60B1E] font-bold text-base">➔</span>
+                                <span class="text-[10px] font-semibold text-gray-400">${usedInCat}/${cat.phrases.length}</span>
+                            </div>
+                        </button>
+                    `;
+                }
+            });
+
+            html += `
+                </div>
+                <div class="bg-[#FFF9E6] border border-[#F5DC84] rounded-2xl p-3.5 flex items-start gap-3">
+                    <span class="text-xl">💡</span>
+                    <div class="text-xs text-[#5C4B12] leading-relaxed">
+                        <strong>Нов режим:</strong> Изпробвай раздела <strong>💬 Диалози</strong> долу, за да тренираш истински разговор с наставник или клиент в Саламанка!
+                    </div>
+                </div>
+            `;
+
+            content.innerHTML = html;
+        }
+
+        function openCategory(catId) {
+            const cat = categories.find(c => c.id === catId);
+            if (!cat) return;
+
+            currentView = 'category';
+            activeCategoryId = catId;
+            setSearchVisible(true);
+            updateBottomNav('home');
+
+            document.getElementById('sub-header').classList.remove('hidden');
+            document.getElementById('category-title').textContent = `${cat.emoji} ${cat.title}`;
+
+            const content = document.getElementById('content-area');
+            content.scrollTop = 0;
+
+            let html = '';
+            if (cat.isEmergency) {
+                html += `
+                    <div class="bg-red-50 border border-red-200 text-[#C60B1E] text-xs font-semibold p-3 rounded-xl">
+                        Натисни <strong>📱 Покажи</strong> на която и да е карта, за да я види испанецът на цял екран!
+                    </div>
+                `;
+            }
+
+            cat.phrases.forEach(phrase => {
+                html += renderPhraseCard(phrase, cat.isEmergency);
+            });
+
+            content.innerHTML = html;
+        }
+
+        function openFavorites() {
+            currentView = 'favorites';
+            activeCategoryId = null;
+            setSearchVisible(true);
+            updateBottomNav('home');
+
+            document.getElementById('sub-header').classList.remove('hidden');
+            document.getElementById('category-title').textContent = '⭐ Любими фрази';
+
+            const content = document.getElementById('content-area');
+            content.scrollTop = 0;
+
+            if (favoritePhrases.length === 0) {
+                content.innerHTML = `
+                    <div class="text-center py-12 px-4">
+                        <div class="text-4xl mb-2">⭐</div>
+                        <div class="font-bold text-gray-700">Все още нямаш любими фрази</div>
+                        <p class="text-xs text-gray-500 mt-1">Натисни звездичката на някоя фраза, за да я добавиш тук за бърз достъп.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const favCards = favoritePhrases.map(id => findPhraseById(id)).filter(Boolean);
+            content.innerHTML = favCards.map(p => renderPhraseCard(p, p.isEmergency)).join('');
+        }
+
+        function renderPhraseCard(rawPhrase, isEmergency = false) {
+            const phrase = formatPhrase(rawPhrase);
+            const isUsed = usedPhrases.includes(phrase.id);
+            const isFav = favoritePhrases.includes(phrase.id);
+
+            return `
+                <div class="bg-white rounded-2xl p-4 shadow-sm border ${isEmergency ? 'border-red-300 bg-red-50/30' : 'border-[#E5D7C4]'} transition-all">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="font-extrabold text-[17px] text-[#222222] leading-snug">${phrase.es}</div>
+                        <div class="flex items-center gap-1 shrink-0">
+                            <button onclick="toggleFavorite('${phrase.id}')" title="Любима" class="p-1 rounded-lg text-sm transition active:scale-90 ${isFav ? 'text-[#FFC400]' : 'text-gray-300 hover:text-gray-500'}">
+                                ${isFav ? '★' : '☆'}
+                            </button>
+                            <button onclick="copyById('${phrase.id}')" title="Копирай" class="text-gray-400 hover:text-[#222222] p-1 rounded-lg text-xs">
+                                📋
+                            </button>
+                        </div>
+                    </div>
+                    <div class="text-xs italic font-semibold text-[#C60B1E] mt-1">${phrase.phonetic}</div>
+                    <div class="text-sm text-gray-700 font-medium mt-1.5 pb-3 border-b border-gray-100">${phrase.bg}</div>
+
+                    <div class="flex items-center justify-between gap-1.5 pt-2.5">
+                        <button onclick="speakById('${phrase.id}', this)" class="speak-btn flex-1 bg-[#FDF4E7] hover:bg-[#FFC400]/30 text-[#222222] border border-[#E5D7C4] font-bold text-xs py-2 px-2.5 rounded-xl flex items-center justify-center gap-1 active:scale-95 transition">
+                            <span>🔊</span>
+                            <span>Слушай</span>
+                        </button>
+                        <button onclick="openFullscreen('${phrase.id}')" class="bg-[#F5F5F5] hover:bg-gray-200 text-[#222222] border border-gray-200 font-bold text-xs py-2 px-2.5 rounded-xl flex items-center justify-center gap-1 active:scale-95 transition" title="Покажи на цял екран">
+                            <span>📱</span>
+                            <span>Покажи</span>
+                        </button>
+                        <button onclick="toggleUsedPhrase('${phrase.id}')" class="px-2.5 py-2 rounded-xl text-xs font-bold border transition active:scale-95 flex items-center gap-1 ${isUsed ? 'bg-green-600 text-white border-green-600' : 'bg-gray-50 text-gray-600 border-gray-200 hover:bg-gray-100'}">
+                            <span>${isUsed ? '✓ Готово' : 'Отбележи'}</span>
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function toggleFavorite(phraseId) {
+            const idx = favoritePhrases.indexOf(phraseId);
+            if (idx === -1) {
+                favoritePhrases.push(phraseId);
+                showToast('Добавено в Любими ⭐');
+            } else {
+                favoritePhrases.splice(idx, 1);
+                showToast('Премахнато от Любими');
+            }
+            saveFavorites();
+            refreshCurrentPhraseList();
+        }
+
+        function toggleUsedPhrase(phraseId) {
+            const index = usedPhrases.indexOf(phraseId);
+            if (index === -1) {
+                usedPhrases.push(phraseId);
+                showToast('Браво! Отбелязано като използвано 🎉');
+            } else {
+                usedPhrases.splice(index, 1);
+            }
+            saveUsedPhrases();
+            refreshCurrentPhraseList();
+        }
+
+        function refreshCurrentPhraseList() {
+            if (currentView === 'category') openCategory(activeCategoryId);
+            else if (currentView === 'favorites') openFavorites();
+            else if (currentView === 'bingo') openBingo();
+            else if (currentView === 'search') handleSearch(document.getElementById('search-input').value);
+        }
+
+        // ==========================================
+        // 9. ТЪРСЕНЕ
+        // ==========================================
+        function handleSearch(query) {
+            const clearBtn = document.getElementById('clear-search');
+            const trimmed = query.trim().toLowerCase();
+
+            if (!trimmed) {
+                clearBtn.classList.add('hidden');
+                goHome();
+                return;
+            }
+
+            clearBtn.classList.remove('hidden');
+            currentView = 'search';
+            updateBottomNav('home');
+            document.getElementById('sub-header').classList.remove('hidden');
+            document.getElementById('category-title').textContent = `Търсене: "${query}"`;
+
+            const results = [];
+            categories.forEach(cat => {
+                cat.phrases.forEach(rawP => {
+                    const p = formatPhrase(rawP);
+                    if (
+                        p.es.toLowerCase().includes(trimmed) ||
+                        p.bg.toLowerCase().includes(trimmed) ||
+                        p.phonetic.toLowerCase().includes(trimmed)
+                    ) {
+                        results.push({ phrase: p, isEmergency: cat.isEmergency });
+                    }
+                });
+            });
+
+            const content = document.getElementById('content-area');
+            if (results.length === 0) {
+                content.innerHTML = `
+                    <div class="text-center py-12 px-4">
+                        <div class="text-4xl mb-2">🤷‍♂️</div>
+                        <div class="font-bold text-gray-700">Няма намерени фрази</div>
+                        <p class="text-xs text-gray-500 mt-1">Опитайте с друга дума (напр. „кафе“, „фактура“, „пробна“).</p>
+                    </div>
+                `;
+            } else {
+                content.innerHTML = results.map(r => renderPhraseCard(r.phrase, r.isEmergency)).join('');
+            }
+        }
+
+        function clearSearch() {
+            document.getElementById('search-input').value = '';
+            document.getElementById('clear-search').classList.add('hidden');
+            goHome();
+        }
+
+        // ==========================================
+        // 10. ИНТЕРАКТИВНИ ДИАЛОЗИ
+        // ==========================================
+        function openDialogues() {
+            currentView = 'dialogues';
+            activeCategoryId = null;
+            setSearchVisible(false);
+            updateBottomNav('dialogues');
+            document.getElementById('sub-header').classList.add('hidden');
+
+            const content = document.getElementById('content-area');
+            content.scrollTop = 0;
+
+            let html = `
+                <div class="space-y-3">
+                    <div class="bg-[#FFF9E6] border border-[#F5DC84] rounded-2xl p-3.5">
+                        <div class="font-extrabold text-sm text-[#222222]">💬 Симулатор на разговори</div>
+                        <p class="text-xs text-[#5C4B12] mt-1">Избери ситуация, слушай репликата на испанеца и избери правилния отговор!</p>
+                    </div>
+            `;
+
+            dialogues.forEach(d => {
+                html += `
+                    <button onclick="startDialogue('${d.id}')" class="w-full text-left bg-white hover:bg-[#FFFDF9] p-4 rounded-2xl shadow-sm border border-[#E5D7C4] hover:border-[#FFC400] flex items-center justify-between active:scale-[0.98] transition-all">
+                        <div class="flex items-center gap-3.5">
+                            <div class="w-12 h-12 rounded-xl bg-[#FDF4E7] border border-[#F0DFC8] flex items-center justify-center text-2xl shrink-0">${d.emoji}</div>
+                            <div>
+                                <div class="font-bold text-[15px] text-[#222222]">${d.title}</div>
+                                <div class="text-xs text-gray-500 mt-0.5">${d.desc} • ${d.steps.length} стъпки</div>
+                            </div>
+                        </div>
+                        <span class="text-[#C60B1E] font-bold text-base">▶</span>
+                    </button>
+                `;
+            });
+
+            html += `</div>`;
+            content.innerHTML = html;
+        }
+
+        function startDialogue(id) {
+            activeDialogue = dialogues.find(d => d.id === id);
+            if (!activeDialogue) return;
+            dialogueStep = 0;
+            dialogueAnswered = false;
+            currentView = 'dialogue-play';
+            document.getElementById('sub-header').classList.remove('hidden');
+            document.getElementById('category-title').textContent = `${activeDialogue.emoji} ${activeDialogue.title}`;
+            renderDialogueStep();
+        }
+
+        function renderDialogueStep() {
+            const content = document.getElementById('content-area');
+            content.scrollTop = 0;
+
+            if (dialogueStep >= activeDialogue.steps.length) {
+                content.innerHTML = `
+                    <div class="bg-white rounded-3xl p-6 border border-[#E5D7C4] shadow-sm text-center space-y-4 mt-4">
+                        <div class="text-5xl">🎉</div>
+                        <h3 class="text-lg font-extrabold text-[#222222]">Диалогът е завършен!</h3>
+                        <p class="text-xs text-gray-600 leading-relaxed">Справи се отлично в ситуацията „${activeDialogue.title}“. Вече си по-подготвен за стажа в Саламанка!</p>
+                        <div class="flex gap-2 pt-2">
+                            <button onclick="startDialogue('${activeDialogue.id}')" class="flex-1 bg-[#FDF4E7] border border-[#E5D7C4] text-[#222222] font-bold text-xs py-3 rounded-xl active:scale-95 transition">🔄 Повтори</button>
+                            <button onclick="openDialogues()" class="flex-1 bg-[#C60B1E] text-white font-bold text-xs py-3 rounded-xl active:scale-95 transition">Към списъка</button>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            const step = activeDialogue.steps[dialogueStep];
+            const escapedSpeakerEs = step.es.replace(/'/g, "\\'");
+
+            let html = `
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between text-xs font-bold text-gray-500 px-1">
+                        <span>Стъпка ${dialogueStep + 1} от ${activeDialogue.steps.length}</span>
+                        <div class="flex gap-1">
+                            ${activeDialogue.steps.map((_, i) => `<span class="h-1.5 w-5 rounded-full ${i <= dialogueStep ? 'bg-[#C60B1E]' : 'bg-gray-300'}"></span>`).join('')}
+                        </div>
+                    </div>
+
+                    <!-- Реплика на събеседника -->
+                    <div class="bg-white rounded-2xl p-4 border-l-4 border-[#C60B1E] shadow-sm space-y-2">
+                        <div class="text-[11px] font-extrabold uppercase tracking-wider text-[#C60B1E]">🗣️ ${step.speaker}</div>
+                        <div class="text-base font-extrabold text-[#222222] leading-snug">${step.es}</div>
+                        <div id="dialogue-bg-hint" class="hidden text-xs text-gray-600 bg-gray-50 p-2 rounded-lg border border-gray-100">${step.bg}</div>
+                        <div class="flex gap-2 pt-1">
+                            <button onclick="speakSpanish('${escapedSpeakerEs}', this)" class="speak-btn bg-[#FDF4E7] hover:bg-[#FFC400]/30 text-[#222222] border border-[#E5D7C4] font-bold text-xs py-1.5 px-3 rounded-xl flex items-center gap-1.5 transition">
+                                <span>🔊</span><span>Слушай</span>
+                            </button>
+                            <button onclick="document.getElementById('dialogue-bg-hint').classList.toggle('hidden')" class="bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold text-xs py-1.5 px-3 rounded-xl transition">
+                                👁️ Превод
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="text-xs font-bold text-[#8C7A65] px-1 pt-1">Избери твоя отговор:</div>
+                    <div id="dialogue-options" class="space-y-2">
+            `;
+
+            step.options.forEach((opt, idx) => {
+                html += `
+                    <button onclick="chooseDialogueOption(${idx}, this)" class="dialogue-opt w-full text-left bg-white hover:bg-[#FFFDF9] p-3.5 rounded-2xl border border-[#E5D7C4] shadow-sm transition active:scale-[0.99]">
+                        <div class="font-bold text-sm text-[#222222]">${opt.es}</div>
+                        <div class="text-xs text-gray-500 mt-1">${opt.bg}</div>
+                    </button>
+                `;
+            });
+
+            html += `
+                    </div>
+                    <div id="dialogue-feedback" class="hidden rounded-2xl p-3.5 text-xs font-semibold"></div>
+                    <button id="dialogue-next-btn" onclick="nextDialogueStep()" class="hidden w-full bg-[#C60B1E] text-white font-extrabold text-sm py-3.5 rounded-2xl shadow-md active:scale-95 transition">
+                        Продължи ➔
+                    </button>
+                </div>
+            `;
+
+            content.innerHTML = html;
+        }
+
+        function chooseDialogueOption(idx, btnEl) {
+            if (dialogueAnswered) return;
+            const step = activeDialogue.steps[dialogueStep];
+            const opt = step.options[idx];
+            const feedbackEl = document.getElementById('dialogue-feedback');
+
+            if (opt.correct) {
+                dialogueAnswered = true;
+                btnEl.classList.remove('border-[#E5D7C4]', 'bg-white');
+                btnEl.classList.add('border-green-600', 'bg-green-50', 'border-2');
+                feedbackEl.className = 'rounded-2xl p-3.5 text-xs font-bold bg-green-100 border border-green-400 text-green-900';
+                feedbackEl.innerHTML = `✅ ${opt.feedback}`;
+                feedbackEl.classList.remove('hidden');
+                document.getElementById('dialogue-next-btn').classList.remove('hidden');
+                speakSpanish(opt.es, null);
+            } else {
+                btnEl.classList.remove('border-[#E5D7C4]', 'bg-white');
+                btnEl.classList.add('border-red-400', 'bg-red-50', 'opacity-75');
+                feedbackEl.className = 'rounded-2xl p-3.5 text-xs font-bold bg-red-50 border border-red-300 text-[#C60B1E]';
+                feedbackEl.innerHTML = `❌ ${opt.feedback}`;
+                feedbackEl.classList.remove('hidden');
+            }
+        }
+
+        function nextDialogueStep() {
+            dialogueStep++;
+            dialogueAnswered = false;
+            renderDialogueStep();
+        }
+
+        // ==========================================
+        // 11. ТРЕНИРОВКА (ФЛАШ КАРТИ И ТЕСТ)
+        // ==========================================
+        function openPractice() {
+            currentView = 'practice';
+            activeCategoryId = null;
+            setSearchVisible(false);
+            updateBottomNav('practice');
+            document.getElementById('sub-header').classList.add('hidden');
+
+            if (flashcardList.length === 0) {
+                flashcardList = shuffleArray(getAllPhrases());
+            }
+            if (!quizQuestion) {
+                generateQuizQuestion();
+            }
+            renderPractice();
+        }
+
+        function switchPracticeMode(mode) {
+            practiceMode = mode;
+            renderPractice();
+        }
+
+        function renderPractice() {
+            const content = document.getElementById('content-area');
+            content.scrollTop = 0;
+
+            let html = `
+                <div class="bg-[#EFE5D8] p-1 rounded-2xl grid grid-cols-2 gap-1">
+                    <button onclick="switchPracticeMode('flashcards')" class="py-2 rounded-xl text-xs font-extrabold transition ${practiceMode === 'flashcards' ? 'bg-white text-[#C60B1E] shadow-sm' : 'text-gray-600'}">
+                        🗂️ Флаш карти
+                    </button>
+                    <button onclick="switchPracticeMode('quiz')" class="py-2 rounded-xl text-xs font-extrabold transition ${practiceMode === 'quiz' ? 'bg-white text-[#C60B1E] shadow-sm' : 'text-gray-600'}">
+                        ❓ Бърз тест
+                    </button>
+                </div>
+            `;
+
+            if (practiceMode === 'flashcards') {
+                const raw = flashcardList[flashcardIndex];
+                const card = formatPhrase(raw);
+
+                html += `
+                    <div class="flex items-center justify-between text-xs font-bold text-gray-500 px-1 pt-1">
+                        <span>Карта ${flashcardIndex + 1} / ${flashcardList.length}</span>
+                        <span class="text-[#8C7A65]">${raw.categoryTitle}</span>
+                    </div>
+
+                    <div onclick="flipFlashcard()" class="perspective cursor-pointer h-[250px] w-full">
+                        <div id="fc-inner" class="flip-card-inner relative w-full h-full ${flashcardFlipped ? 'flipped' : ''}">
+                            <!-- Лице: Български -->
+                            <div class="flip-card-front absolute inset-0 bg-white rounded-3xl border-2 border-[#E5D7C4] shadow-md p-6 flex flex-col items-center justify-center text-center">
+                                <span class="text-[11px] uppercase tracking-wider font-bold text-gray-400 mb-3">Как се казва на испански?</span>
+                                <div class="text-lg font-extrabold text-[#222222] leading-snug">${card.bg}</div>
+                                <span class="mt-6 text-xs font-semibold text-[#C60B1E] bg-red-50 px-3 py-1 rounded-full">Натисни, за да обърнеш ↻</span>
+                            </div>
+
+                            <!-- Гръб: Испански -->
+                            <div class="flip-card-back absolute inset-0 bg-gradient-to-br from-[#FFFDF9] to-[#FDF4E7] rounded-3xl border-2 border-[#FFC400] shadow-md p-6 flex flex-col items-center justify-center text-center">
+                                <span class="text-[11px] uppercase tracking-wider font-bold text-[#C60B1E] mb-2">🇪🇸 На испански</span>
+                                <div class="text-xl font-extrabold text-[#222222] leading-snug">${card.es}</div>
+                                <div class="text-xs italic font-semibold text-[#C60B1E] mt-2">${card.phonetic}</div>
+                                <button onclick="event.stopPropagation(); speakById('${card.id}', this)" class="speak-btn mt-4 bg-[#FFC400] text-[#222222] font-extrabold text-xs px-4 py-2 rounded-xl shadow-sm active:scale-95 transition flex items-center gap-1.5">
+                                    <span>🔊</span><span>Слушай произношение</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2.5 pt-1">
+                        <button onclick="prevFlashcard()" class="bg-white border border-[#E5D7C4] text-[#222222] font-bold text-xs py-3 rounded-xl shadow-sm active:scale-95 transition">⬅️ Предишна</button>
+                        <button onclick="nextFlashcard()" class="bg-[#C60B1E] text-white font-bold text-xs py-3 rounded-xl shadow-sm active:scale-95 transition">Следваща ➡️</button>
+                    </div>
+                    <button onclick="shuffleFlashcards()" class="w-full bg-white/70 hover:bg-white border border-[#E5D7C4] text-gray-600 font-bold text-xs py-2.5 rounded-xl transition">🔀 Разбъркай картите</button>
+                `;
+            } else {
+                const q = quizQuestion;
+                const target = formatPhrase(q.target);
+
+                html += `
+                    <div class="bg-white rounded-3xl p-5 border border-[#E5D7C4] shadow-sm space-y-4">
+                        <div class="flex items-center justify-between text-xs font-bold">
+                            <span class="text-gray-500">Въпрос #${quizTotal + 1}</span>
+                            <span class="bg-[#FFC400]/30 text-[#7A5900] px-2.5 py-1 rounded-full">Резултат: ${quizScore} / ${quizTotal}</span>
+                        </div>
+
+                        <div class="text-center py-2 space-y-2">
+                            <div class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Какво означава:</div>
+                            <div class="text-lg font-extrabold text-[#222222]">${target.es}</div>
+                            <button onclick="speakById('${target.id}', this)" class="speak-btn inline-flex items-center gap-1.5 bg-[#FDF4E7] border border-[#E5D7C4] text-xs font-bold px-3 py-1.5 rounded-xl active:scale-95 transition">
+                                <span>🔊</span><span>Чуй фразата</span>
+                            </button>
+                        </div>
+
+                        <div class="space-y-2">
+                `;
+
+                q.options.forEach((opt, i) => {
+                    let cls = 'bg-white border-[#E5D7C4] hover:border-[#FFC400] text-[#222222]';
+                    if (quizAnswered) {
+                        if (opt.id === target.id) cls = 'bg-green-100 border-green-500 text-green-900 font-bold';
+                        else if (i === q.selectedIndex) cls = 'bg-red-100 border-red-400 text-red-900';
+                        else cls = 'bg-gray-50 border-gray-200 text-gray-400';
+                    }
+                    html += `
+                        <button onclick="answerQuiz(${i})" class="w-full text-left p-3.5 rounded-2xl border text-xs font-semibold transition ${cls}">
+                            ${opt.bg}
+                        </button>
+                    `;
+                });
+
+                html += `
+                        </div>
+                        ${quizAnswered ? `
+                            <button onclick="nextQuizQuestion()" class="w-full bg-[#C60B1E] text-white font-extrabold text-sm py-3 rounded-xl shadow active:scale-95 transition">
+                                Следващ въпрос ➔
+                            </button>
+                        ` : ''}
+                    </div>
+                `;
+            }
+
+            content.innerHTML = html;
+        }
+
+        function flipFlashcard() {
+            flashcardFlipped = !flashcardFlipped;
+            const inner = document.getElementById('fc-inner');
+            if (inner) inner.classList.toggle('flipped', flashcardFlipped);
+        }
+
+        function nextFlashcard() {
+            flashcardIndex = (flashcardIndex + 1) % flashcardList.length;
+            flashcardFlipped = false;
+            renderPractice();
+        }
+
+        function prevFlashcard() {
+            flashcardIndex = (flashcardIndex - 1 + flashcardList.length) % flashcardList.length;
+            flashcardFlipped = false;
+            renderPractice();
+        }
+
+        function shuffleFlashcards() {
+            flashcardList = shuffleArray(getAllPhrases());
+            flashcardIndex = 0;
+            flashcardFlipped = false;
+            showToast('Картите са разбъркани!');
+            renderPractice();
+        }
+
+        function generateQuizQuestion() {
+            const all = getAllPhrases();
+            const shuffled = shuffleArray(all);
+            const target = shuffled[0];
+            const options = shuffleArray([target, shuffled[1], shuffled[2], shuffled[3]]);
+            quizQuestion = { target, options, selectedIndex: null };
+            quizAnswered = false;
+        }
+
+        function answerQuiz(idx) {
+            if (quizAnswered) return;
+            quizAnswered = true;
+            quizTotal++;
+            quizQuestion.selectedIndex = idx;
+            const chosen = quizQuestion.options[idx];
+            if (chosen.id === quizQuestion.target.id) {
+                quizScore++;
+                showToast('Верен отговор! 👏');
+            } else {
+                showToast('Почти! Виж правилния превод в зелено.');
+            }
+            renderPractice();
+        }
+
+        function nextQuizQuestion() {
+            generateQuizQuestion();
+            renderPractice();
+        }
+
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        // ==========================================
+        // 12. БИНГО В САЛАМАНКА (3x3)
+        // ==========================================
+        function openBingo() {
+            currentView = 'bingo';
+            activeCategoryId = null;
+            setSearchVisible(false);
+            updateBottomNav('bingo');
+
+            document.getElementById('sub-header').classList.add('hidden');
+
+            const bingoPhrases = getAllBingoPhrases();
+            const completedCount = bingoPhrases.filter(p => usedPhrases.includes(p.id)).length;
+
+            const content = document.getElementById('content-area');
+            content.scrollTop = 0;
+
+            let html = `
+                <div class="bg-white rounded-2xl p-4 border border-[#E5D7C4] shadow-sm">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <h3 class="font-extrabold text-base text-[#222222]">🎯 Бинго в Саламанка</h3>
+                        <span class="bg-[#FFC400] text-[#222222] text-xs font-extrabold px-2.5 py-1 rounded-full">${completedCount} / 9</span>
+                    </div>
+                    <p class="text-xs text-gray-600 leading-relaxed">
+                        Задраскай квадратче, когато реално кажеш фразата на испанец! Натисни 🔊, за да я чуеш.
+                    </p>
+                    ${completedCount === 9 ? `
+                        <div class="mt-3 bg-green-100 border border-green-400 text-green-900 text-xs font-bold p-3 rounded-xl text-center">
+                            🏆 БИНГО! Поздравления! Вече говориш като истински жител на Саламанка!
+                        </div>
+                    ` : ''}
+                </div>
+
+                <div class="grid grid-cols-3 gap-2.5">
+            `;
+
+            bingoPhrases.forEach(p => {
+                const isDone = usedPhrases.includes(p.id);
+                html += `
+                    <div class="rounded-2xl p-2.5 border flex flex-col justify-between min-h-[126px] transition-all ${isDone ? 'bg-green-600 text-white border-green-700 shadow-inner' : 'bg-white text-[#222222] border-[#E5D7C4] shadow-sm'}">
+                        <div onclick="toggleUsedPhrase('${p.id}')" class="cursor-pointer flex-1 flex flex-col justify-between">
+                            <span class="text-xs font-extrabold leading-tight">${p.es}</span>
+                            <div class="text-[10px] mt-1.5 leading-tight ${isDone ? 'text-green-100' : 'text-gray-500'}">
+                                ${p.bg.split('(')[0]}
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between pt-2 mt-1 border-t ${isDone ? 'border-green-500' : 'border-gray-100'}">
+                            <button onclick="speakById('${p.id}', this)" class="speak-btn text-xs px-1.5 py-0.5 rounded ${isDone ? 'bg-green-700 text-white' : 'bg-[#FDF4E7] text-[#222222]'}" title="Чуй">🔊</button>
+                            <button onclick="toggleUsedPhrase('${p.id}')" class="text-[11px] font-bold">
+                                ${isDone ? '✓ Готово' : 'Отбележи'}
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+
+            html += `
+                </div>
+                <button onclick="resetProgress()" class="w-full text-center text-xs font-semibold text-gray-400 hover:text-[#C60B1E] py-2 transition">
+                    Нулирай отбелязаните фрази
+                </button>
+            `;
+            content.innerHTML = html;
+        }
+
+        function resetProgress() {
+            if (usedPhrases.length === 0) return;
+            usedPhrases = [];
+            saveUsedPhrases();
+            showToast('Прогресът е нулиран');
+            openBingo();
+        }
+    </script>
+</body>
+</html>
